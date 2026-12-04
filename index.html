@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#151412">
+<title>Ensaio — Teleprompter</title>
+<link rel="manifest" href="app.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="mast"><div class="brand"><span class="mark" aria-hidden="true">▤</span><span>ensaio<span class="brand-dot">.</span></span></div><span class="tag">TELEPROMPTER</span></header>
+<main>
+<section class="setup" id="setup" aria-labelledby="heading">
+<h1 id="heading">Seu roteiro,<br> <em>no seu ritmo.</em></h1>
+<div class="editor">
+<div class="label-row"><label for="script">Seu roteiro</label><button id="example" class="link" type="button">Usar exemplo</button></div>
+<textarea id="script" placeholder="Cole ou escreva aqui o que você vai falar…" spellcheck="true"></textarea>
+<div class="editor-foot"><span id="count">0 palavras</span><button id="clear" type="button" class="link" hidden>Limpar</button></div>
+</div>
+<div class="controls">
+<div class="label-row"><label for="speed">Velocidade do texto</label><output id="speedValue" for="speed"></output></div>
+<input id="speed" type="range" min="15" max="100" step="5" value="35">
+<div class="scale"><span>Mais lento</span><span>Mais rápido</span></div>
+<div class="label-row position-label"><label for="position">Posição do texto</label></div>
+<select id="position"><option value="20">Em cima</option><option value="50" selected>No meio</option><option value="75">Embaixo</option><option value="custom" hidden>Personalizada</option></select>
+</div>
+</section>
+<section class="studio" aria-label="Câmera e gravação">
+<div class="studio-heading"><h2>Câmera</h2><span>VERTICAL · 9:16</span></div>
+<div id="stage" class="stage">
+<video id="camera" playsinline muted autoplay hidden></video>
+<video id="playback" playsinline controls hidden></video>
+<div class="placeholder" id="placeholder"><span class="camera-icon" aria-hidden="true"><span></span></span><strong>Sua câmera aparece aqui</strong><span>Libere a câmera e o microfone<br>para começar.</span></div>
+<div class="live-badge" id="live" hidden><span></span><output id="timer">00:00</output></div>
+<div id="prompter" hidden><button id="grip" type="button" aria-label="Mover roteiro. Use as setas para cima e para baixo." title="Arraste para mover"><span></span></button><div id="reading"></div></div>
+</div>
+<div class="actions">
+<button class="primary" id="open" type="button">Ativar câmera</button>
+<div id="readyActions" class="actions-row" hidden><button class="secondary" id="back" type="button">Voltar</button><button class="primary" id="record" type="button"><span class="dot" aria-hidden="true"></span> Gravar</button><button class="secondary" id="flip" type="button">Trocar câmera</button></div>
+<div id="recordActions" class="actions-row" hidden><button class="secondary" id="pause" type="button">Pausar texto</button><button class="primary" id="stop" type="button">Parar gravação</button></div>
+<div id="reviewActions" hidden><div class="actions-row"><button class="secondary" id="again" type="button">Gravar de novo</button><button class="primary" id="save" type="button">Salvar vídeo</button></div><a id="download" class="download" download>Baixar arquivo</a></div>
+<p id="status" role="status" aria-live="polite"></p>
+</div>
+</section>
+</main>
+</body>
+</html>
