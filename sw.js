@@ -1,6 +1,6 @@
-const cacheName = 'ensaio-v1';
+const cacheName = 'ensaio-v2';
 const assets = ['./', './index.html', './style.css', './app.js', './app.webmanifest',
-  './icon-192.png', './icon-512.png'];
+  './icon-192.png', './icon-512.png', './demo.webp'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets)));

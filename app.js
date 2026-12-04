@@ -16,6 +16,9 @@ const open = byId('open');
 const flip = byId('flip');
 const again = byId('again');
 const pause = byId('pause');
+const liveSpeed = byId('liveSpeed');
+const liveSettings = byId('liveSettings');
+const settingsToggle = byId('settingsToggle');
 
 let mode = 'setup';
 let stream;
@@ -27,10 +30,14 @@ let clipUrl;
 
 function updateSetup() {
   const total = script.value.trim().split(/\s+/).filter(Boolean).length;
+  byId('demoText').textContent = total ? script.value.trim() : 'Grave no seu ritmo.';
   byId('count').textContent = total + (total === 1 ? ' palavra' : ' palavras');
   byId('clear').hidden = !total;
   byId('example').hidden = !!total;
-  byId('speedValue').textContent = speed.value + ' px/s';
+  const speedLabel = speed.value + ' px/s';
+  byId('speedValue').textContent = speedLabel;
+  byId('liveSpeedValue').textContent = speedLabel;
+  liveSpeed.value = speed.value;
   try {
     localStorage.setItem('ensaio.settings', JSON.stringify({
       script: script.value, speed: speed.value, position: placement,
@@ -39,10 +46,16 @@ function updateSetup() {
 }
 
 function moveText(value) {
-  const half = (prompter.offsetHeight / Math.max(1, stage.clientHeight)) * 50;
-  const limit = Math.min(50, half + 2);
-  placement = Math.max(limit, Math.min(100 - limit, value));
-  prompter.style.top = placement + '%';
+  placement = Math.max(0, Math.min(100, value));
+  if (prompter.hidden) return;
+  const height = stage.clientHeight;
+  const half = prompter.offsetHeight / 2;
+  const headerBottom = byId('back').closest('.stage-header').offsetHeight + 16;
+  const dockEdge = (liveSettings.hidden ? byId('dock').offsetTop + 18 : liveSettings.getBoundingClientRect().top - stage.getBoundingClientRect().top) - 6;
+  const min = Math.min(height / 2, headerBottom + half);
+  const max = Math.max(min, dockEdge - half);
+  const center = Math.max(min, Math.min(max, height * placement / 100));
+  prompter.style.top = center + 'px';
 }
 
 try {
@@ -55,6 +68,15 @@ position.value = ['20', '50', '75'].includes(String(placement)) ? String(placeme
 updateSetup();
 script.addEventListener('input', updateSetup);
 speed.addEventListener('input', updateSetup);
+liveSpeed.addEventListener('input', () => {
+  speed.value = liveSpeed.value;
+  updateSetup();
+});
+settingsToggle.onclick = () => {
+  liveSettings.hidden = !liveSettings.hidden;
+  settingsToggle.setAttribute('aria-expanded', String(!liveSettings.hidden));
+  moveText(placement);
+};
 position.addEventListener('change', () => {
   moveText(Number(position.value));
   updateSetup();
@@ -72,6 +94,12 @@ byId('example').onclick = () => {
 
 function show(next, message = '') {
   mode = next;
+  document.body.dataset.mode = next;
+  byId('back').hidden = next !== 'ready';
+  byId('previewLabel').hidden = next !== 'setup';
+  byId('dock').hidden = next === 'review' || next === 'finishing';
+  liveSettings.hidden = true;
+  settingsToggle.setAttribute('aria-expanded', 'false');
   const live = next === 'ready' || next === 'recording' || next === 'finishing';
   document.body.classList.toggle('session', next !== 'setup');
   byId('setup').hidden = next !== 'setup';
@@ -85,6 +113,7 @@ function show(next, message = '') {
   byId('reviewActions').hidden = next !== 'review';
   playback.hidden = next !== 'review';
   status.textContent = message;
+  if (next === 'recording') moveText(placement);
   if (next === 'ready') {
     reading.textContent = script.value.trim();
     reading.scrollTop = 0;
@@ -173,12 +202,16 @@ function setCustomPosition(value) {
   updateSetup();
 }
 
-grip.addEventListener('pointerdown', (event) => grip.setPointerCapture(event.pointerId));
+let dragOffset = 0;
+grip.addEventListener('pointerdown', (event) => {
+  const bounds = prompter.getBoundingClientRect();
+  dragOffset = bounds.top + bounds.height / 2 - event.clientY;
+  grip.setPointerCapture(event.pointerId);
+});
 grip.addEventListener('pointermove', (event) => {
   if (!grip.hasPointerCapture(event.pointerId)) return;
   const bounds = stage.getBoundingClientRect();
-  setCustomPosition((event.clientY - bounds.top + prompter.offsetHeight / 2 - grip.offsetHeight / 2) /
-    bounds.height * 100);
+  setCustomPosition((event.clientY - bounds.top + dragOffset) / bounds.height * 100);
 });
 grip.addEventListener('keydown', (event) => {
   if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
